@@ -1,0 +1,83 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Create MultiCast Group",
+        "description": "Set up a group of Cast devices to play media simultaneously.",
+        "data": {
+          "title": "Group Name"
+        }
+      },
+      "devices": {
+        "title": "Select Cast Devices",
+        "description": "Found {device_count} Cast device(s). Select at least 2.",
+        "data": {
+          "devices": "Cast Devices"
+        }
+      }
+    },
+    "error": {
+      "cannot_discover": "Failed to discover Cast devices on the network.",
+      "no_devices": "No Cast devices found on the network.",
+      "min_two_devices": "Please select at least 2 devices."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "MultiCast Sync Settings",
+        "description": "Configure playback synchronization between devices.",
+        "data": {
+          "sync_enabled": "Enable Sync",
+          "sync_interval": "Sync Interval (seconds)",
+          "drift_threshold": "Soft Sync Threshold (seconds)",
+          "hard_sync_threshold": "Hard Sync Threshold (seconds)"
+        }
+      }
+    }
+  },
+  "services": {
+    "play_media": {
+      "name": "Play Media",
+      "description": "Play a URL or YouTube link on all devices in the group.",
+      "fields": {
+        "media_url": {
+          "name": "Media URL",
+          "description": "URL to play. YouTube links are auto-detected."
+        }
+      }
+    },
+    "add_to_playlist": {
+      "name": "Add to Playlist",
+      "description": "Add a media URL to the playlist queue.",
+      "fields": {
+        "media_url": {
+          "name": "Media URL",
+          "description": "URL to add."
+        },
+        "title": {
+          "name": "Title",
+          "description": "Optional display title."
+        }
+      }
+    },
+    "clear_playlist": {
+      "name": "Clear Playlist",
+      "description": "Remove all items from the playlist."
+    },
+    "set_playlist_mode": {
+      "name": "Set Playlist Mode",
+      "description": "Change the playlist playback mode.",
+      "fields": {
+        "mode": {
+          "name": "Mode",
+          "description": "single, repeat, or shuffle."
+        }
+      }
+    },
+    "sync_now": {
+      "name": "Sync Now",
+      "description": "Force an immediate sync of all devices."
+    }
+  }
+}

@@ -1,0 +1,51 @@
+play_media:
+  name: Play Media
+  description: Play a URL or YouTube link on all devices in the group.
+  fields:
+    media_url:
+      name: Media URL
+      description: URL to play. YouTube links are auto-detected.
+      required: true
+      example: "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
+      selector:
+        text:
+
+add_to_playlist:
+  name: Add to Playlist
+  description: Add a media URL to the playlist queue.
+  fields:
+    media_url:
+      name: Media URL
+      description: URL to add.
+      required: true
+      selector:
+        text:
+    title:
+      name: Title
+      description: Optional display title.
+      required: false
+      selector:
+        text:
+
+clear_playlist:
+  name: Clear Playlist
+  description: Remove all items from the playlist.
+
+set_playlist_mode:
+  name: Set Playlist Mode
+  description: Change the playlist playback mode.
+  fields:
+    mode:
+      name: Mode
+      description: "single, repeat, or shuffle."
+      required: true
+      selector:
+        select:
+          options:
+            - "single"
+            - "repeat"
+            - "shuffle"
+
+sync_now:
+  name: Sync Now
+  description: Force an immediate sync of all devices.

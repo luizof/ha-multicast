@@ -1,0 +1,17 @@
+{
+  "domain": "multicast",
+  "name": "MultiCast",
+  "version": "0.1.0",
+  "documentation": "https://github.com/Luizof/ha-multicast",
+  "codeowners": [
+    "@Luizof"
+  ],
+  "config_flow": true,
+  "dependencies": [],
+  "integration_type": "service",
+  "iot_class": "local_push",
+  "requirements": [
+    "PyChromecast==14.0.10"
+  ],
+  "issue_tracker": "https://github.com/Luizof/ha-multicast/issues"
+}
