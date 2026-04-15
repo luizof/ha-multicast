@@ -4,20 +4,11 @@ from __future__ import annotations
 
 import logging
 import random
-import re
 from dataclasses import dataclass
 
-from .const import PlaylistMode
+from .const import YT_PATTERNS, PlaylistMode
 
 _LOGGER = logging.getLogger(__name__)
-
-# Patterns to detect and extract YouTube video IDs
-_YT_PATTERNS = [
-    re.compile(r"(?:https?://)?(?:www\.)?youtube\.com/watch\?v=([a-zA-Z0-9_-]{11})"),
-    re.compile(r"(?:https?://)?youtu\.be/([a-zA-Z0-9_-]{11})"),
-    re.compile(r"(?:https?://)?(?:www\.)?youtube\.com/embed/([a-zA-Z0-9_-]{11})"),
-    re.compile(r"(?:https?://)?(?:www\.)?youtube\.com/shorts/([a-zA-Z0-9_-]{11})"),
-]
 
 
 @dataclass
@@ -33,7 +24,7 @@ class MediaItem:
     @staticmethod
     def from_url(url: str, title: str = "") -> MediaItem:
         """Create a MediaItem from a URL, auto-detecting YouTube links."""
-        for pattern in _YT_PATTERNS:
+        for pattern in YT_PATTERNS:
             match = pattern.search(url)
             if match:
                 video_id = match.group(1)
@@ -56,21 +47,21 @@ class MediaItem:
 def _guess_content_type(url: str) -> str:
     """Guess MIME type from URL extension."""
     lower = url.lower().split("?")[0]
-    if lower.endswith((".mp3",)):
+    if lower.endswith(".mp3"):
         return "audio/mp3"
-    if lower.endswith((".flac",)):
+    if lower.endswith(".flac"):
         return "audio/flac"
-    if lower.endswith((".wav",)):
+    if lower.endswith(".wav"):
         return "audio/wav"
-    if lower.endswith((".aac",)):
+    if lower.endswith(".aac"):
         return "audio/aac"
-    if lower.endswith((".ogg",)):
+    if lower.endswith(".ogg"):
         return "audio/ogg"
     if lower.endswith((".mp4", ".m4v")):
         return "video/mp4"
-    if lower.endswith((".mkv",)):
+    if lower.endswith(".mkv"):
         return "video/x-matroska"
-    if lower.endswith((".webm",)):
+    if lower.endswith(".webm"):
         return "video/webm"
     return "video/mp4"
 

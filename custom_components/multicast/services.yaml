@@ -9,6 +9,14 @@ play_media:
       example: "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
       selector:
         text:
+    entity_id:
+      name: Entity ID
+      description: Target a specific MultiCast group. Defaults to the first group.
+      required: false
+      selector:
+        entity:
+          integration: multicast
+          domain: media_player
 
 add_to_playlist:
   name: Add to Playlist
@@ -26,10 +34,27 @@ add_to_playlist:
       required: false
       selector:
         text:
+    entity_id:
+      name: Entity ID
+      description: Target a specific MultiCast group. Defaults to the first group.
+      required: false
+      selector:
+        entity:
+          integration: multicast
+          domain: media_player
 
 clear_playlist:
   name: Clear Playlist
   description: Remove all items from the playlist.
+  fields:
+    entity_id:
+      name: Entity ID
+      description: Target a specific MultiCast group. Defaults to the first group.
+      required: false
+      selector:
+        entity:
+          integration: multicast
+          domain: media_player
 
 set_playlist_mode:
   name: Set Playlist Mode
@@ -45,7 +70,24 @@ set_playlist_mode:
             - "single"
             - "repeat"
             - "shuffle"
+    entity_id:
+      name: Entity ID
+      description: Target a specific MultiCast group. Defaults to the first group.
+      required: false
+      selector:
+        entity:
+          integration: multicast
+          domain: media_player
 
 sync_now:
   name: Sync Now
   description: Force an immediate sync of all devices.
+  fields:
+    entity_id:
+      name: Entity ID
+      description: Target a specific MultiCast group. Defaults to the first group.
+      required: false
+      selector:
+        entity:
+          integration: multicast
+          domain: media_player

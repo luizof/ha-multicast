@@ -16,6 +16,7 @@ from homeassistant.components.media_player import (
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
+from homeassistant.helpers.entity import DeviceInfo
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .ownership import claim_devices, release_devices
@@ -23,13 +24,6 @@ from .cast_manager import CastManager
 from .const import CONF_DEVICES, DOMAIN, PlaylistMode
 from .coordinator import SyncCoordinator
 from .playlist import MediaItem, PlaylistManager
-
-try:
-    from homeassistant.components.media_player.browse_media import (
-        async_process_play_media_url,
-    )
-except ImportError:
-    async_process_play_media_url = None
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -84,6 +78,13 @@ class MultiCastMediaPlayer(CoordinatorEntity[SyncCoordinator], MediaPlayerEntity
         self._config_entry = config_entry
         self._attr_unique_id = f"{DOMAIN}_{config_entry.entry_id}"
         self._attr_name = config_entry.title
+        self._attr_device_info = DeviceInfo(
+            identifiers={(DOMAIN, config_entry.entry_id)},
+            name=config_entry.title,
+            manufacturer="Google",
+            model="Cast Group",
+            entry_type="service",
+        )
 
     @property
     def _first_uuid(self) -> str | None:

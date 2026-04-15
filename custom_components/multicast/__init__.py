@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import logging
-import re
 
 import voluptuous as vol
 
@@ -13,20 +12,14 @@ from homeassistant.core import HomeAssistant, ServiceCall
 from homeassistant.helpers import entity_registry as er
 
 from .cast_manager import CastManager
-from .const import CONF_DEVICES, DOMAIN, PlaylistMode
+from .const import CONF_DEVICES, DOMAIN, YT_PATTERNS, PlaylistMode
 from .coordinator import SyncCoordinator
+from .ownership import claim_devices, release_devices, get_owned_devices
 from .playlist import MediaItem, PlaylistManager
 
 _LOGGER = logging.getLogger(__name__)
 
 PLATFORMS = [Platform.MEDIA_PLAYER]
-
-_YT_PATTERNS = [
-    re.compile(r"(?:https?://)?(?:www\.)?youtube\.com/watch\?v=([a-zA-Z0-9_-]{11})"),
-    re.compile(r"(?:https?://)?youtu\.be/([a-zA-Z0-9_-]{11})"),
-    re.compile(r"(?:https?://)?(?:www\.)?youtube\.com/embed/([a-zA-Z0-9_-]{11})"),
-    re.compile(r"(?:https?://)?(?:www\.)?youtube\.com/shorts/([a-zA-Z0-9_-]{11})"),
-]
 
 # Service schemas — #3: entity_id optional field for targeting specific groups
 SCHEMA_PLAY_MEDIA = vol.Schema({
@@ -42,10 +35,13 @@ SCHEMA_SET_PLAYLIST_MODE = vol.Schema({
     vol.Required("mode"): vol.In(["single", "repeat", "shuffle"]),
     vol.Optional("entity_id"): str,
 })
+SCHEMA_ENTITY_TARGET = vol.Schema({
+    vol.Optional("entity_id"): str,
+})
 
 
 def _extract_youtube_id(url: str) -> str | None:
-    for pattern in _YT_PATTERNS:
+    for pattern in YT_PATTERNS:
         match = pattern.search(url)
         if match:
             return match.group(1)
@@ -66,8 +62,6 @@ def _process_media_url(hass: HomeAssistant, url: str) -> str:
     from homeassistant.components.media_player import async_process_play_media_url
     return async_process_play_media_url(hass, url)
 
-
-from .ownership import claim_devices, release_devices, get_owned_devices
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
@@ -226,6 +220,6 @@ def _register_services(hass: HomeAssistant) -> None:
 
     hass.services.async_register(DOMAIN, "play_media", handle_play_media, schema=SCHEMA_PLAY_MEDIA)
     hass.services.async_register(DOMAIN, "add_to_playlist", handle_add_to_playlist, schema=SCHEMA_ADD_TO_PLAYLIST)
-    hass.services.async_register(DOMAIN, "clear_playlist", handle_clear_playlist)
+    hass.services.async_register(DOMAIN, "clear_playlist", handle_clear_playlist, schema=SCHEMA_ENTITY_TARGET)
     hass.services.async_register(DOMAIN, "set_playlist_mode", handle_set_playlist_mode, schema=SCHEMA_SET_PLAYLIST_MODE)
-    hass.services.async_register(DOMAIN, "sync_now", handle_sync_now)
+    hass.services.async_register(DOMAIN, "sync_now", handle_sync_now, schema=SCHEMA_ENTITY_TARGET)

@@ -15,6 +15,7 @@ from homeassistant.config_entries import (
 from homeassistant.core import callback
 from homeassistant.helpers import config_validation as cv
 
+from .cast_manager import CastManager
 from .const import (
     CONF_DEVICES,
     CONF_DRIFT_THRESHOLD,
@@ -124,18 +125,16 @@ class MultiCastConfigFlow(ConfigFlow, domain=DOMAIN):
         )
 
     async def _discover_cast_devices(self) -> dict[str, str]:
-        import pychromecast
+        """Discover Cast devices using CastManager with shared Zeroconf."""
+        zconf = None
+        try:
+            from homeassistant.components.zeroconf import async_get_instance
+            zconf = await async_get_instance(self.hass)
+        except Exception:
+            _LOGGER.debug("Could not get shared Zeroconf for discovery")
 
-        def _discover() -> dict[str, str]:
-            _LOGGER.debug("Starting Cast device discovery...")
-            chromecasts, browser = pychromecast.get_chromecasts(timeout=15)
-            result = {}
-            for cc in chromecasts:
-                result[str(cc.uuid)] = str(cc.cast_info.friendly_name)
-            browser.stop_discovery()
-            return result
-
-        return await self.hass.async_add_executor_job(_discover)
+        manager = CastManager(self.hass, zconf=zconf)
+        return await manager.discover_devices()
 
     @staticmethod
     @callback
